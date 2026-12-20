@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tính Tiền Gà" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Tính Tiền Gà</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --primary-soft: #dcfce7;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --pink: #db2777;
+      --pink-soft: #fce7f3;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+    }
+
+    .btn-reset-all {
+      border: 1px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-btn.active[data-tab="trong"] {
+      color: var(--blue);
+    }
+
+    .tab-btn.active[data-tab="mai"] {
+      color: var(--pink);
+    }
+
+    .tab-btn.active[data-tab="summary"] {
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    /* Ô nhập cân có nút Thêm/Lưu nằm gọn bên trong khung bên phải */
+    .input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .weight-input {
+      width: 100%;
+      height: 56px;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 0 116px 0 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .weight-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.14);
+    }
+
+    .btn-add {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 44px;
+      min-width: 96px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-add:active {
+      background: var(--primary-dark);
+      transform: translateY(-50%) scale(0.97);
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .meta-date-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .meta-date-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .btn-refresh-time {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sync-btn {
+      border: none;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sync-btn.manual {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-box.highlight {
+      grid-column: span 2;
+      background: var(--primary-soft);
+      border: 1px solid #86efac;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-box.highlight .stat-val {
+      color: var(--primary-dark);
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-clear-type {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .entry-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 10px;
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .entry-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #e5e7eb;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .entry-weight {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .entry-cages {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-edit {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-del {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 16px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    th {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .row-money td {
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #f0fdf4;
+    }
+
+    .codes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .code-col-title {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .code-col-title.trong {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .code-col-title.mai {
+      background: var(--pink-soft);
+      color: var(--pink);
+    }
+
+    .code-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .code-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .code-chip span:last-child {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .total-banner {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .total-banner .lbl {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.9;
+      text-transform: uppercase;
+    }
+
+    .total-banner .amt {
+      font-size: 28px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-copy,
+    .btn-export {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: var(--blue);
+    }
+
+    .btn-export {
+      background: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .modal.image-modal {
+      max-width: 480px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .preview-scroll {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      padding: 8px;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .preview-scroll img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-share-img {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-download-img {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <h1 class="title">Tính Tiền Gà</h1>
+      <button class="btn-reset-all" id="btnResetAll" type="button">Làm mới tất cả</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="trong" type="button">Gà Trống</button>
+      <button class="tab-btn" data-tab="mai" type="button">Gà Mái</button>
+      <button class="tab-btn" data-tab="summary" type="button">Tổng kết</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB GÀ TRỐNG / GÀ MÁI -->
+    <section id="panel-type">
+      <div class="card">
+        <div class="card-title">
+          <span id="inputTitle">Nhập cân Gà Trống</span>
+          <span class="badge" id="nextCodeBadge">Mã #1</span>
+        </div>
+        <div class="input-row">
+          <input
+            type="number"
+            id="weightInput"
+            class="weight-input"
+            inputmode="decimal"
+            step="0.1"
+            placeholder="Ví dụ: 35.5"
+          />
+          <button class="btn-add" id="btnAddWeight" type="button">Thêm</button>
+        </div>
+        <div class="helper-note">
+          Tự tính lồng mỗi lần cân: ≤ 30 kg = 1 lồng • &gt; 30 kg = 2 lồng • &gt; 61 kg = 3 lồng
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Thông số tính toán</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>
+              Số lồng
+              <button class="sync-btn" id="btnToggleAutoCages" type="button">Tự động</button>
+            </label>
+            <input type="number" id="inputCages" inputmode="numeric" step="1" min="0" />
+          </div>
+          <div class="field">
+            <label>Số kg/lồng</label>
+            <input type="number" id="inputKgPerCage" inputmode="decimal" step="0.1" min="0" />
+          </div>
+          <div class="field">
+            <label>
+              Tổng Bì (kg)
+              <button class="sync-btn" id="btnToggleAutoTare" type="button">Tự động</button>
+            </label>
+            <input type="number" id="inputTare" inputmode="decimal" step="0.1" min="0" />
+          </div>
+          <div class="field">
+            <label>Hệ số trừ no</label>
+            <input type="number" id="inputNoFactor" inputmode="decimal" step="0.01" min="0" />
+          </div>
+          <div class="field">
+            <label>Số con/lồng</label>
+            <input type="number" id="inputBirdsPerCage" inputmode="numeric" step="1" min="0" placeholder="VD: 10" />
+          </div>
+          <div class="field">
+            <label>Đơn giá (đ/kg)</label>
+            <input type="number" id="inputPrice" inputmode="numeric" step="1000" min="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Kết quả tạm tính</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng kg cân</div>
+            <div class="stat-val" id="statGross">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Trừ bì (kg)</div>
+            <div class="stat-val" id="statTare">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Cân thực sau trừ bì &amp; no</div>
+            <div class="stat-val" id="statNet">0 kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bình quân (kg/con)</div>
+            <div class="stat-val" id="statAvg">-</div>
+          </div>
+          <div class="stat-box highlight">
+            <div class="stat-label">Thành tiền</div>
+            <div class="stat-val" id="statMoney">0 đ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <span class="card-title" style="margin:0;">Danh sách mã cân (<span id="entryCount">0</span>)</span>
+          <button class="btn-clear-type" id="btnClearType" type="button">Xóa hết loại này</button>
+        </div>
+        <div id="entryList" class="entry-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB TỔNG KẾT / HÓA ĐƠN -->
+    <section id="panel-summary" class="hidden">
+      <div class="total-banner">
+        <div class="lbl">Tổng cộng thanh toán</div>
+        <div class="amt" id="sumTotalMoney">0 đ</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Thông tin phiếu &amp; người mua</div>
+        <div class="meta-bar">
+          <div>
+            <div class="meta-date-label">Ngày giờ lập phiếu</div>
+            <div class="meta-date-val" id="invoiceDateText">--/--/----</div>
+          </div>
+          <button class="btn-refresh-time" id="btnRefreshDate" type="button">Cập nhật giờ</button>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="inputBuyerName">Tên người mua</label>
+            <input type="text" id="inputBuyerName" placeholder="VD: Anh Minh" />
+          </div>
+          <div class="field">
+            <label for="inputLicensePlate">Biển số xe</label>
+            <input type="text" id="inputLicensePlate" placeholder="VD: 60C-123.45" />
+          </div>
+          <div class="field">
+            <label for="inputBuyerPhone">Số điện thoại</label>
+            <input type="tel" id="inputBuyerPhone" inputmode="tel" placeholder="VD: 0901234567" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bảng tổng hợp Trống / Mái</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng mục</th>
+              <th>Gà Trống</th>
+              <th>Gà Mái</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Chi tiết từng mã cân</div>
+        <div class="codes-grid">
+          <div>
+            <div class="code-col-title trong">
+              <span>Trống</span>
+              <span id="sumTrongCount">0 mã</span>
+            </div>
+            <div id="summaryTrongCodes" class="code-chip-list"></div>
+          </div>
+          <div>
+            <div class="code-col-title mai">
+              <span>Mái</span>
+              <span id="sumMaiCount">0 mã</span>
+            </div>
+            <div id="summaryMaiCodes" class="code-chip-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-stack">
+        <button class="btn-copy" id="btnCopyInvoice" type="button">Sao chép hóa đơn gửi Zalo</button>
+        <button class="btn-export" id="btnExportImage" type="button">Xuất ảnh hóa đơn (PNG)</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Hộp thoại xác nhận tùy chỉnh -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmTitle">Xác nhận</h3>
+      <p id="confirmMessage">Bạn có chắc chắn muốn thực hiện?</p>
+      <div class="modal-actions">
+        <button class="btn-sm" id="btnCancelModal" type="button">Hủy</button>
+        <button class="btn-sm btn-del" id="btnOkModal" type="button">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xem trước ảnh hóa đơn PNG -->
+  <div class="modal-backdrop" id="imageModal">
+    <div class="modal image-modal">
+      <h3>Ảnh hóa đơn (PNG)</h3>
+      <p>Trên iPhone/Safari: bạn có thể bấm giữ vào ảnh để lưu vào Ảnh, hoặc bấm Chia sẻ / Tải PNG.</p>
+      <div class="preview-scroll">
+        <img id="invoicePreviewImg" alt="Xem trước hóa đơn" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-sm" id="btnCloseImageModal" type="button">Đóng</button>
+        <button class="btn-sm btn-share-img" id="btnShareImage" type="button">Chia sẻ</button>
+        <button class="btn-sm btn-download-img" id="btnDownloadImage" type="button">Tải PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tinh_tien_ga_v4";
+
+    // Khởi tạo cấu hình mặc định cho từng nhóm gà
+    function createDefaultGroup(defaultPrice) {
+      return {
+        weights: [],
+        cagesManual: false,
+        cages: 0,
+        kgPerCage: 5,
+        tareManual: false,
+        tare: 0,
+        noFactor: 0.98,
+        birdsPerCage: "",
+        price: defaultPrice
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        activeTab: "trong",
+        buyer: {
+          name: "",
+          licensePlate: "",
+          phone: "",
+          invoiceDate: new Date().toISOString()
+        },
+        trong: createDefaultGroup(62000),
+        mai: createDefaultGroup(69000)
+      };
+    }
+
+    // Tải trạng thái từ localStorage với fallback an toàn
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const defaults = createDefaultState();
+        return {
+          activeTab: parsed.activeTab || "trong",
+          buyer: Object.assign(defaults.buyer, parsed.buyer || {}),
+          trong: Object.assign(createDefaultGroup(62000), parsed.trong || {}),
+          mai: Object.assign(createDefaultGroup(69000), parsed.mai || {})
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let editingIndex = null;
+    let confirmCallback = null;
+    let toastTimer = null;
+    let exportedBlob = null;
+    let exportedUrl = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn lưu trữ
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      confirmCallback = onOk;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+      confirmCallback = null;
+    }
+
+    function closeImageModal() {
+      document.getElementById("imageModal").classList.remove("open");
+      if (exportedUrl) {
+        URL.revokeObjectURL(exportedUrl);
+        exportedUrl = null;
+      }
+      exportedBlob = null;
+    }
+
+    // Quy đổi số lồng tự động theo cân nặng từng mã
+    function inferCagesFromWeight(weight) {
+      if (weight > 61) return 3;
+      if (weight > 30) return 2;
+      return 1;
+    }
+
+    function formatNumber(n, decimals = 2) {
+      if (!isFinite(n)) return "0";
+      return Number(n.toFixed(decimals)).toLocaleString("vi-VN");
+    }
+
+    function formatMoney(n) {
+      if (!isFinite(n)) return "0 đ";
+      return Math.round(n).toLocaleString("vi-VN") + " đ";
+    }
+
+    function formatInvoiceDate(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      if (isNaN(d.getTime())) return new Date().toLocaleString("vi-VN");
+      return d.toLocaleString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    // Tính toán tổng hợp cho từng nhóm gà
+    function calcGroup(group) {
+      const gross = group.weights.reduce((sum, w) => sum + Number(w || 0), 0);
+      const autoCages = group.weights.reduce((sum, w) => sum + inferCagesFromWeight(Number(w || 0)), 0);
+      const cages = group.cagesManual ? Number(group.cages || 0) : autoCages;
+      const kgPerCage = Number(group.kgPerCage || 0);
+      const autoTare = cages * kgPerCage;
+      const tare = group.tareManual ? Number(group.tare || 0) : autoTare;
+      const noFactor = Number(group.noFactor || 0);
+      const netBeforeNo = Math.max(0, gross - tare);
+      const net = netBeforeNo * noFactor;
+      const birdsPerCage = Number(group.birdsPerCage || 0);
+      const totalBirds = cages * birdsPerCage;
+      const avg = totalBirds > 0 ? net / totalBirds : null;
+      const price = Number(group.price || 0);
+      const money = net * price;
+
+      return { gross, autoCages, cages, kgPerCage, autoTare, tare, noFactor, net, birdsPerCage, totalBirds, avg, price, money };
+    }
+
+    function renderCodeChips(weights, emptyLabel) {
+      if (!weights.length) {
+        return `<div class="empty-state">${emptyLabel}</div>`;
+      }
+      return weights
+        .map((w, idx) => {
+          const c = inferCagesFromWeight(Number(w));
+          return `
+            <div class="code-chip">
+              <span>#${idx + 1}: ${formatNumber(w)} kg</span>
+              <span>${c} lồng</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function render() {
+      const tab = state.activeTab;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+
+      const isSummary = tab === "summary";
+      document.getElementById("panel-type").classList.toggle("hidden", isSummary);
+      document.getElementById("panel-summary").classList.toggle("hidden", !isSummary);
+
+      if (!isSummary) {
+        const group = state[tab];
+        const stats = calcGroup(group);
+        const label = tab === "trong" ? "Gà Trống" : "Gà Mái";
+
+        document.getElementById("inputTitle").textContent =
+          editingIndex !== null ? `Sửa mã #${editingIndex + 1} (${label})` : `Nhập cân ${label}`;
+        document.getElementById("nextCodeBadge").textContent =
+          editingIndex !== null ? `Đang sửa #${editingIndex + 1}` : `Mã #${group.weights.length + 1}`;
+        document.getElementById("btnAddWeight").textContent = editingIndex !== null ? "Lưu" : "Thêm";
+
+        const btnAutoCages = document.getElementById("btnToggleAutoCages");
+        btnAutoCages.textContent = group.cagesManual ? "Đang nhập tay" : "Tự động";
+        btnAutoCages.classList.toggle("manual", group.cagesManual);
+
+        const btnAutoTare = document.getElementById("btnToggleAutoTare");
+        btnAutoTare.textContent = group.tareManual ? "Đang nhập tay" : "Tự động";
+        btnAutoTare.classList.toggle("manual", group.tareManual);
+
+        const inputCages = document.getElementById("inputCages");
+        if (document.activeElement !== inputCages) inputCages.value = stats.cages;
+
+        const inputKgPerCage = document.getElementById("inputKgPerCage");
+        if (document.activeElement !== inputKgPerCage) inputKgPerCage.value = group.kgPerCage;
+
+        const inputTare = document.getElementById("inputTare");
+        if (document.activeElement !== inputTare) inputTare.value = Number(stats.tare.toFixed(2));
+
+        const inputNoFactor = document.getElementById("inputNoFactor");
+        if (document.activeElement !== inputNoFactor) inputNoFactor.value = group.noFactor;
+
+        const inputBirdsPerCage = document.getElementById("inputBirdsPerCage");
+        if (document.activeElement !== inputBirdsPerCage) inputBirdsPerCage.value = group.birdsPerCage;
+
+        const inputPrice = document.getElementById("inputPrice");
+        if (document.activeElement !== inputPrice) inputPrice.value = group.price;
+
+        document.getElementById("statGross").textContent = formatNumber(stats.gross) + " kg";
+        document.getElementById("statTare").textContent = formatNumber(stats.tare) + " kg";
+        document.getElementById("statNet").textContent = formatNumber(stats.net) + " kg";
+        document.getElementById("statAvg").textContent = stats.avg ? formatNumber(stats.avg, 2) + " kg" : "-";
+        document.getElementById("statMoney").textContent = formatMoney(stats.money);
+
+        document.getElementById("entryCount").textContent = group.weights.length;
+        const listEl = document.getElementById("entryList");
+        if (group.weights.length === 0) {
+          listEl.innerHTML = `<div class="empty-state">Chưa có mã cân nào cho ${label}.</div>`;
+        } else {
+          listEl.innerHTML = group.weights
+            .map((w, idx) => {
+              const cagesForItem = inferCagesFromWeight(Number(w));
+              return `
+                <div class="entry-item">
+                  <div class="entry-left">
+                    <div class="entry-index">${idx + 1}</div>
+                    <div>
+                      <div class="entry-weight">${formatNumber(w)} kg</div>
+                      <div class="entry-cages">${cagesForItem} lồng</div>
+                    </div>
+                  </div>
+                  <div class="entry-actions">
+                    <button class="btn-sm btn-edit" data-edit="${idx}" type="button">Sửa</button>
+                    <button class="btn-sm btn-del" data-del="${idx}" type="button">Xóa</button>
+                  </div>
+                </div>
+              `;
+            })
+            .reverse()
+            .join("");
+        }
+      } else {
+        const t = calcGroup(state.trong);
+        const m = calcGroup(state.mai);
+        document.getElementById("sumTotalMoney").textContent = formatMoney(t.money + m.money);
+
+        if (!state.buyer.invoiceDate) {
+          state.buyer.invoiceDate = new Date().toISOString();
+        }
+        document.getElementById("invoiceDateText").textContent = formatInvoiceDate(state.buyer.invoiceDate);
+
+        const inputBuyerName = document.getElementById("inputBuyerName");
+        if (document.activeElement !== inputBuyerName) inputBuyerName.value = state.buyer.name || "";
+
+        const inputLicensePlate = document.getElementById("inputLicensePlate");
+        if (document.activeElement !== inputLicensePlate) inputLicensePlate.value = state.buyer.licensePlate || "";
+
+        const inputBuyerPhone = document.getElementById("inputBuyerPhone");
+        if (document.activeElement !== inputBuyerPhone) inputBuyerPhone.value = state.buyer.phone || "";
+
+        const rows = [
+          { label: "Tổng số kg", t: formatNumber(t.gross) + " kg", m: formatNumber(m.gross) + " kg" },
+          { label: "Số lồng", t: t.cages, m: m.cages },
+          { label: "Kg/lồng", t: formatNumber(t.kgPerCage), m: formatNumber(m.kgPerCage) },
+          { label: "Trừ bì (kg)", t: formatNumber(t.tare), m: formatNumber(m.tare) },
+          { label: "Hệ số trừ no", t: t.noFactor, m: m.noFactor },
+          { label: "Cân thực (kg)", t: formatNumber(t.net), m: formatNumber(m.net) },
+          { label: "Đơn giá", t: formatMoney(t.price), m: formatMoney(m.price) },
+          { label: "Thành tiền", t: formatMoney(t.money), m: formatMoney(m.money), isMoney: true }
+        ];
+
+        document.getElementById("summaryTableBody").innerHTML = rows
+          .map(
+            (r) =>
+              `<tr class="${r.isMoney ? "row-money" : ""}"><td>${r.label}</td><td>${r.t}</td><td>${r.m}</td></tr>`
+          )
+          .join("");
+
+        document.getElementById("sumTrongCount").textContent = `${state.trong.weights.length} mã`;
+        document.getElementById("sumMaiCount").textContent = `${state.mai.weights.length} mã`;
+        document.getElementById("summaryTrongCodes").innerHTML = renderCodeChips(state.trong.weights, "Chưa có mã Trống");
+        document.getElementById("summaryMaiCodes").innerHTML = renderCodeChips(state.mai.weights, "Chưa có mã Mái");
+      }
+    }
+
+    function addOrUpdateWeight() {
+      const tab = state.activeTab;
+      if (tab === "summary") return;
+      const input = document.getElementById("weightInput");
+      const val = parseFloat(String(input.value).replace(",", "."));
+      if (isNaN(val) || val <= 0) {
+        showToast("Vui lòng nhập số kg hợp lệ");
+        input.focus();
+        return;
+      }
+
+      const group = state[tab];
+      if (editingIndex !== null) {
+        group.weights[editingIndex] = val;
+        showToast(`Đã sửa mã #${editingIndex + 1} (${inferCagesFromWeight(val)} lồng)`);
+        editingIndex = null;
+      } else {
+        group.weights.push(val);
+        showToast(`Đã thêm ${formatNumber(val)} kg (${inferCagesFromWeight(val)} lồng)`);
+      }
+
+      input.value = "";
+      saveState();
+      render();
+      input.focus();
+    }
+
+    // Vẽ toàn bộ trang tổng kết ra 1 ảnh PNG dài sắc nét bằng HTML5 Canvas
+    function buildInvoiceCanvas() {
+      const t = calcGroup(state.trong);
+      const m = calcGroup(state.mai);
+      const invoiceDate = formatInvoiceDate(state.buyer.invoiceDate || new Date().toISOString());
+      const buyerName = (state.buyer.name || "").trim() || "Không ghi";
+      const licensePlate = (state.buyer.licensePlate || "").trim() || "Không ghi";
+      const buyerPhone = (state.buyer.phone || "").trim() || "Không ghi";
+
+      const maxRows = Math.max(state.trong.weights.length, state.mai.weights.length, 1);
+      const width = 920;
+      const rowH = 44;
+      const chipH = 36;
+
+      const rows = [
+        ["Tổng số kg", formatNumber(t.gross) + " kg", formatNumber(m.gross) + " kg"],
+        ["Số lồng", `${t.cages}`, `${m.cages}`],
+        ["Kg/lồng", formatNumber(t.kgPerCage), formatNumber(m.kgPerCage)],
+        ["Trừ bì (kg)", formatNumber(t.tare), formatNumber(m.tare)],
+        ["Hệ số trừ no", `${t.noFactor}`, `${m.noFactor}`],
+        ["Cân thực (kg)", formatNumber(t.net), formatNumber(m.net)],
+        ["Đơn giá", formatMoney(t.price), formatMoney(m.price)],
+        ["Thành tiền", formatMoney(t.money), formatMoney(m.money)]
+      ];
+
+      const topBannerH = 104;
+      const infoH = 136;
+      const tableH = 54 + rows.length * rowH;
+      const codesHeaderH = 68;
+      const codesBodyH = maxRows * chipH + 24;
+      const totalBoxH = 110;
+      const height = topBannerH + infoH + tableH + codesHeaderH + codesBodyH + totalBoxH + 36;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      // Nền trắng
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      // Banner đầu
+      ctx.fillStyle = "#16a34a";
+      ctx.fillRect(0, 0, width, topBannerH);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 36px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("HÓA ĐƠN TÍNH TIỀN GÀ", 36, 64);
+
+      // Khối thông tin người mua
+      ctx.fillStyle = "#f4f6f8";
+      ctx.fillRect(36, topBannerH + 18, width - 72, infoH - 26);
+      ctx.fillStyle = "#111827";
+      ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`Ngày giờ: ${invoiceDate}`, 56, topBannerH + 54);
+      ctx.fillText(`Người mua: ${buyerName}   |   SĐT: ${buyerPhone}`, 56, topBannerH + 88);
+      ctx.fillText(`Biển số xe: ${licensePlate}`, 56, topBannerH + 122);
+
+      // Bảng tổng hợp Trống / Mái
+      let y = topBannerH + infoH + 14;
+      ctx.fillStyle = "#e5e7eb";
+      ctx.fillRect(36, y, width - 72, 44);
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 21px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("Hạng mục", 54, y + 29);
+      ctx.fillText("Gà Trống", 440, y + 29);
+      ctx.fillText("Gà Mái", 685, y + 29);
+      y += 44;
+
+      rows.forEach((r, idx) => {
+        const isLast = idx === rows.length - 1;
+        if (isLast) {
+          ctx.fillStyle = "#dcfce7";
+          ctx.fillRect(36, y, width - 72, rowH);
+        }
+        ctx.fillStyle = isLast ? "#15803d" : "#111827";
+        ctx.font = isLast
+          ? "bold 22px -apple-system, BlinkMacSystemFont, sans-serif"
+          : "500 21px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(r[0], 54, y + 29);
+        ctx.fillText(r[1], 440, y + 29);
+        ctx.fillText(r[2], 685, y + 29);
+
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.beginPath();
+        ctx.moveTo(36, y + rowH);
+        ctx.lineTo(width - 36, y + rowH);
+        ctx.stroke();
+        y += rowH;
+      });
+
+      // Chi tiết từng mã cân (2 cột)
+      y += 28;
+      const colW = (width - 92) / 2;
+      ctx.fillStyle = "#dbeafe";
+      ctx.fillRect(36, y, colW, 38);
+      ctx.fillStyle = "#2563eb";
+      ctx.font = "bold 20px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`Trống (${state.trong.weights.length} mã)`, 48, y + 26);
+
+      ctx.fillStyle = "#fce7f3";
+      ctx.fillRect(56 + colW, y, colW, 38);
+      ctx.fillStyle = "#db2777";
+      ctx.fillText(`Mái (${state.mai.weights.length} mã)`, 68 + colW, y + 26);
+      y += 48;
+
+      ctx.font = "600 19px -apple-system, BlinkMacSystemFont, sans-serif";
+      for (let i = 0; i < maxRows; i++) {
+        const tw = state.trong.weights[i];
+        const mw = state.mai.weights[i];
+
+        if (tw !== undefined) {
+          ctx.fillStyle = "#f4f6f8";
+          ctx.fillRect(36, y, colW, chipH - 6);
+          ctx.fillStyle = "#111827";
+          ctx.fillText(`#${i + 1}: ${formatNumber(tw)} kg (${inferCagesFromWeight(tw)} lồng)`, 48, y + 22);
+        }
+
+        if (mw !== undefined) {
+          ctx.fillStyle = "#f4f6f8";
+          ctx.fillRect(56 + colW, y, colW, chipH - 6);
+          ctx.fillStyle = "#111827";
+          ctx.fillText(`#${i + 1}: ${formatNumber(mw)} kg (${inferCagesFromWeight(mw)} lồng)`, 68 + colW, y + 22);
+        }
+        y += chipH;
+      }
+
+      // Tổng cộng cuối hóa đơn
+      y += 16;
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(36, y, width - 72, 74);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(`TỔNG CỘNG: ${formatMoney(t.money + m.money)}`, 58, y + 47);
+
+      return canvas;
+    }
+
+    function openInvoiceImageModal() {
+      try {
+        const canvas = buildInvoiceCanvas();
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast("Không tạo được ảnh hóa đơn");
+            return;
+          }
+          if (exportedUrl) URL.revokeObjectURL(exportedUrl);
+          exportedBlob = blob;
+          exportedUrl = URL.createObjectURL(blob);
+          document.getElementById("invoicePreviewImg").src = exportedUrl;
+          document.getElementById("imageModal").classList.add("open");
+        }, "image/png");
+      } catch (e) {
+        showToast("Lỗi khi xuất ảnh hóa đơn");
+      }
+    }
+
+    // Gắn sự kiện
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        editingIndex = null;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("btnAddWeight").addEventListener("click", addOrUpdateWeight);
+    document.getElementById("weightInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addOrUpdateWeight();
+    });
+
+    document.getElementById("entryList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      const delBtn = e.target.closest("[data-del]");
+      const group = state[state.activeTab];
+
+      if (editBtn) {
+        const idx = Number(editBtn.dataset.edit);
+        editingIndex = idx;
+        const input = document.getElementById("weightInput");
+        input.value = group.weights[idx];
+        render();
+        input.focus();
+      } else if (delBtn) {
+        const idx = Number(delBtn.dataset.del);
+        openConfirm("Xóa mã cân", `Xóa mã #${idx + 1} (${formatNumber(group.weights[idx])} kg)?`, () => {
+          group.weights.splice(idx, 1);
+          if (editingIndex === idx) editingIndex = null;
+          saveState();
+          render();
+          showToast("Đã xóa mã cân");
+        });
+      }
+    });
+
+    document.getElementById("btnToggleAutoCages").addEventListener("click", () => {
+      const group = state[state.activeTab];
+      group.cagesManual = !group.cagesManual;
+      if (!group.cagesManual) group.cages = 0;
+      else group.cages = calcGroup(group).autoCages;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnToggleAutoTare").addEventListener("click", () => {
+      const group = state[state.activeTab];
+      group.tareManual = !group.tareManual;
+      if (!group.tareManual) group.tare = 0;
+      else group.tare = calcGroup(group).autoTare;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputCages").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.cagesManual = true;
+      group.cages = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputKgPerCage").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.kgPerCage = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputTare").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.tareManual = true;
+      group.tare = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputNoFactor").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.noFactor = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputBirdsPerCage").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.birdsPerCage = e.target.value === "" ? "" : parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("inputPrice").addEventListener("input", (e) => {
+      const group = state[state.activeTab];
+      group.price = parseFloat(e.target.value) || 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnRefreshDate").addEventListener("click", () => {
+      state.buyer.invoiceDate = new Date().toISOString();
+      saveState();
+      render();
+      showToast("Đã cập nhật ngày giờ phiếu");
+    });
+
+    document.getElementById("inputBuyerName").addEventListener("input", (e) => {
+      state.buyer.name = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("inputLicensePlate").addEventListener("input", (e) => {
+      state.buyer.licensePlate = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("inputBuyerPhone").addEventListener("input", (e) => {
+      state.buyer.phone = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("btnClearType").addEventListener("click", () => {
+      const label = state.activeTab === "trong" ? "Gà Trống" : "Gà Mái";
+      openConfirm("Xóa danh sách", `Xóa toàn bộ mã cân của ${label}?`, () => {
+        state[state.activeTab].weights = [];
+        editingIndex = null;
+        saveState();
+        render();
+        showToast(`Đã xóa danh sách ${label}`);
+      });
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", () => {
+      openConfirm("Làm mới tất cả", "Xóa toàn bộ dữ liệu Gà Trống và Gà Mái để cân lô mới?", () => {
+        state = createDefaultState();
+        editingIndex = null;
+        saveState();
+        render();
+        showToast("Đã làm mới toàn bộ");
+      });
+    });
+
+    document.getElementById("btnCopyInvoice").addEventListener("click", () => {
+      const t = calcGroup(state.trong);
+      const m = calcGroup(state.mai);
+      const invoiceDate = formatInvoiceDate(state.buyer.invoiceDate || new Date().toISOString());
+      const buyerName = (state.buyer.name || "").trim() || "Không ghi";
+      const licensePlate = (state.buyer.licensePlate || "").trim() || "Không ghi";
+      const buyerPhone = (state.buyer.phone || "").trim() || "Không ghi";
+      const trongCodes = state.trong.weights.length
+        ? state.trong.weights.map((w, i) => `#${i + 1}: ${formatNumber(w)}kg`).join(", ")
+        : "Không có";
+      const maiCodes = state.mai.weights.length
+        ? state.mai.weights.map((w, i) => `#${i + 1}: ${formatNumber(w)}kg`).join(", ")
+        : "Không có";
+
+      const text = [
+        "HÓA ĐƠN TÍNH TIỀN GÀ",
+        `Ngày lập: ${invoiceDate}`,
+        `Người mua: ${buyerName} | Biển số: ${licensePlate} | SĐT: ${buyerPhone}`,
+        "------------------------",
+        `GÀ TRỐNG: ${t.cages} lồng | Kg/lồng: ${formatNumber(t.kgPerCage)} | Tổng cân: ${formatNumber(t.gross)} kg`,
+        `Mã Trống: ${trongCodes}`,
+        `Bì: ${formatNumber(t.tare)} kg | Trừ no: ${t.noFactor} | Thực: ${formatNumber(t.net)} kg`,
+        `Đơn giá: ${formatMoney(t.price)} => Thành tiền: ${formatMoney(t.money)}`,
+        "------------------------",
+        `GÀ MÁI: ${m.cages} lồng | Kg/lồng: ${formatNumber(m.kgPerCage)} | Tổng cân: ${formatNumber(m.gross)} kg`,
+        `Mã Mái: ${maiCodes}`,
+        `Bì: ${formatNumber(m.tare)} kg | Trừ no: ${m.noFactor} | Thực: ${formatNumber(m.net)} kg`,
+        `Đơn giá: ${formatMoney(m.price)} => Thành tiền: ${formatMoney(m.money)}`,
+        "------------------------",
+        `TỔNG CỘNG: ${formatMoney(t.money + m.money)}`
+      ].join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast("Đã sao chép hóa đơn"))
+          .catch(() => {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("Đã sao chép hóa đơn");
+          });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Đã sao chép hóa đơn");
+      }
+    });
+
+    document.getElementById("btnExportImage").addEventListener("click", openInvoiceImageModal);
+    document.getElementById("btnCloseImageModal").addEventListener("click", closeImageModal);
+
+    document.getElementById("btnShareImage").addEventListener("click", async () => {
+      if (!exportedBlob) return;
+      const file = new File([exportedBlob], "hoa-don-tinh-tien-ga.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Hóa đơn tính tiền gà" });
+        } catch (e) {
+          // Người dùng hủy chia sẻ
+        }
+      } else {
+        showToast("Trình duyệt không hỗ trợ chia sẻ file, hãy bấm giữ ảnh để lưu");
+      }
+    });
+
+    document.getElementById("btnDownloadImage").addEventListener("click", () => {
+      if (!exportedUrl) return;
+      const a = document.createElement("a");
+      a.href = exportedUrl;
+      a.download = "hoa-don-tinh-tien-ga.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Đã tải ảnh PNG");
+    });
+
+    document.getElementById("btnCancelModal").addEventListener("click", closeConfirm);
+    document.getElementById("btnOkModal").addEventListener("click", () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirm();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
