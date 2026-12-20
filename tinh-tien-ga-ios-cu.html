@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Tính Tiền Gà" />
+<title>Tính Tiền Gà</title>
+<meta name="claude:search" content="Ứng dụng tính tiền gà trên điện thoại, bản tương thích iPhone đời cũ. Nhập số cân từng lồng cho gà trống và gà mái, tự tính số lồng, trừ bì, hệ số trừ no, cân thực và thành tiền, rồi sao chép hóa đơn gửi Zalo." />
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f4f6f8;color:#111827;padding-bottom:92px;-webkit-text-size-adjust:100%}
+.header{position:-webkit-sticky;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 16px 10px}
+.header-top{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:10px}
+.title{font-size:18px;font-weight:800;color:#15803d;margin:0}
+.btn-reset-all{border:1px solid #dc2626;background:#fee2e2;color:#dc2626;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px}
+.tabs{display:-webkit-flex;display:flex;background:#f4f6f8;padding:4px;border-radius:12px}
+.tab-btn{-webkit-flex:1;flex:1;border:0;background:transparent;color:#6b7280;font-size:13px;font-weight:700;padding:9px 6px;border-radius:9px;margin-right:4px}
+.tab-btn:last-child{margin-right:0}
+.tab-btn.active{background:#fff;color:#111827;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tab-btn.active.t-trong{color:#2563eb}
+.tab-btn.active.t-mai{color:#db2777}
+.tab-btn.active.t-summary{color:#15803d}
+.container{max-width:540px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid #e5e7eb}
+.card-title{font-size:13px;font-weight:800;text-transform:uppercase;color:#6b7280;margin:0 0 10px;display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#dcfce7;color:#15803d}
+.input-row{display:-webkit-flex;display:flex}
+.weight-input{-webkit-flex:1;flex:1;min-width:0;height:52px;font-size:22px;font-weight:800;padding:0 14px;border:2px solid #e5e7eb;border-radius:12px;outline:0;color:#111827;background:#fff;margin-right:8px;-webkit-appearance:none}
+.btn-add{height:52px;min-width:96px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:15px;font-weight:800}
+.helper-note{font-size:12px;color:#6b7280;margin-top:8px}
+.fields{margin:0 -5px;overflow:hidden}
+.field{float:left;width:50%;padding:0 5px;margin-bottom:10px}
+.field label{display:block;font-size:12px;font-weight:700;color:#6b7280;margin-bottom:4px;height:18px;line-height:18px}
+.sync-btn{float:right;border:0;background:#dbeafe;color:#2563eb;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+.sync-btn.manual{background:#fef3c7;color:#b45309}
+.field input{width:100%;height:42px;padding:0 10px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:16px;font-weight:700;color:#111827;background:#fff;outline:0;-webkit-appearance:none}
+.stats{margin:0 -4px;overflow:hidden}
+.stat-box{float:left;width:50%;padding:0 4px;margin-bottom:8px}
+.stat-in{background:#f4f6f8;border-radius:10px;padding:10px}
+.stat-box.wide{width:100%}
+.stat-box.wide .stat-in{background:#dcfce7;border:1px solid #86efac}
+.stat-label{font-size:11px;font-weight:600;color:#6b7280}
+.stat-val{font-size:17px;font-weight:800;margin-top:2px}
+.stat-box.wide .stat-val{color:#15803d;font-size:20px}
+.list-header{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;margin-bottom:8px}
+.btn-clear-type{border:0;background:transparent;color:#dc2626;font-size:12px;font-weight:700}
+.entry-item{display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:center;align-items:center;padding:10px 12px;background:#f4f6f8;border-radius:10px;margin-bottom:8px}
+.entry-left{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}
+.entry-index{width:28px;height:28px;border-radius:8px;background:#e5e7eb;font-size:12px;font-weight:800;line-height:28px;text-align:center;margin-right:10px}
+.entry-weight{font-size:16px;font-weight:800}
+.entry-cages{font-size:12px;color:#6b7280;font-weight:600}
+.btn-sm{border:0;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#e5e7eb;color:#111827;margin-left:6px}
+.btn-edit{background:#dbeafe;color:#2563eb}
+.btn-del{background:#fee2e2;color:#dc2626}
+.empty-state{text-align:center;padding:20px 10px;color:#6b7280;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 6px;border-bottom:1px solid #e5e7eb;text-align:right}
+th:first-child,td:first-child{text-align:left;font-weight:700;color:#6b7280}
+th{font-size:12px;font-weight:800}
+.total-banner{background:#16a34a;color:#fff;border-radius:14px;padding:16px;text-align:center;margin-bottom:12px}
+.total-banner .lbl{font-size:12px;font-weight:700;text-transform:uppercase}
+.total-banner .amt{font-size:28px;font-weight:900;margin-top:4px}
+.btn-copy{width:100%;height:48px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:15px;font-weight:800}
+.toast{position:fixed;bottom:20px;left:0;right:0;text-align:center;z-index:100;opacity:0;pointer-events:none;-webkit-transition:opacity .2s;transition:opacity .2s}
+.toast span{display:inline-block;background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600}
+.toast.show{opacity:1}
+.modal-backdrop{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:20px;z-index:50}
+.modal-backdrop.open{display:-webkit-flex;display:flex}
+.modal{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:340px}
+.modal h3{margin:0 0 8px;font-size:16px}
+.modal p{margin:0 0 16px;font-size:14px;color:#6b7280}
+.modal-actions{text-align:right}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-top">
+    <h1 class="title">Tính Tiền Gà</h1>
+    <button class="btn-reset-all" id="btnResetAll">Làm mới tất cả</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn t-trong active" data-tab="trong">Gà Trống</button>
+    <button class="tab-btn t-mai" data-tab="mai">Gà Mái</button>
+    <button class="tab-btn t-summary" data-tab="summary">Tổng kết</button>
+  </div>
+</div>
+
+<div class="container">
+  <div id="panel-type">
+    <div class="card">
+      <div class="card-title"><span id="inputTitle">Nhập cân Gà Trống</span><span class="badge" id="nextCodeBadge">Mã #1</span></div>
+      <div class="input-row">
+        <input type="number" id="weightInput" class="weight-input" inputmode="decimal" step="0.1" placeholder="Ví dụ: 35.5" />
+        <button class="btn-add" id="btnAddWeight">Thêm</button>
+      </div>
+      <div class="helper-note">Tự tính lồng mỗi lần cân: ≤ 30 kg = 1 lồng • &gt; 30 kg = 2 lồng • &gt; 61 kg = 3 lồng</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Thông số tính toán</div>
+      <div class="fields">
+        <div class="field"><label>Số lồng <button class="sync-btn" id="btnToggleAutoCages" type="button">Tự động</button></label>
+          <input type="number" id="inputCages" step="1" min="0" /></div>
+        <div class="field"><label>Số kg/lồng</label>
+          <input type="number" id="inputKgPerCage" step="0.1" min="0" /></div>
+        <div class="field"><label>Tổng Bì (kg) <button class="sync-btn" id="btnToggleAutoTare" type="button">Tự động</button></label>
+          <input type="number" id="inputTare" step="0.1" min="0" /></div>
+        <div class="field"><label>Hệ số trừ no</label>
+          <input type="number" id="inputNoFactor" step="0.01" min="0" /></div>
+        <div class="field"><label>Số con/lồng</label>
+          <input type="number" id="inputBirdsPerCage" step="1" min="0" placeholder="VD: 10" /></div>
+        <div class="field"><label>Đơn giá (đ/kg)</label>
+          <input type="number" id="inputPrice" step="1000" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Kết quả tạm tính</div>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-in"><div class="stat-label">Tổng kg cân</div><div class="stat-val" id="statGross">0 kg</div></div></div>
+        <div class="stat-box"><div class="stat-in"><div class="stat-label">Trừ bì (kg)</div><div class="stat-val" id="statTare">0 kg</div></div></div>
+        <div class="stat-box"><div class="stat-in"><div class="stat-label">Cân thực sau trừ bì &amp; no</div><div class="stat-val" id="statNet">0 kg</div></div></div>
+        <div class="stat-box"><div class="stat-in"><div class="stat-label">Bình quân (kg/con)</div><div class="stat-val" id="statAvg">-</div></div></div>
+        <div class="stat-box wide"><div class="stat-in"><div class="stat-label">Thành tiền</div><div class="stat-val" id="statMoney">0 đ</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <span class="card-title" style="margin:0;">Danh sách mã cân (<span id="entryCount">0</span>)</span>
+        <button class="btn-clear-type" id="btnClearType" type="button">Xóa hết loại này</button>
+      </div>
+      <div id="entryList"></div>
+    </div>
+  </div>
+
+  <div id="panel-summary" class="hidden">
+    <div class="total-banner"><div class="lbl">Tổng cộng thanh toán</div><div class="amt" id="sumTotalMoney">0 đ</div></div>
+    <div class="card">
+      <div class="card-title">Chi tiết bảng tính</div>
+      <table>
+        <thead><tr><th>Hạng mục</th><th>Gà Trống</th><th>Gà Mái</th></tr></thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </div>
+    <button class="btn-copy" id="btnCopyInvoice" type="button">Sao chép hóa đơn gửi Zalo</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn-sm" id="btnCancelModal" type="button">Hủy</button>
+      <button class="btn-sm btn-del" id="btnOkModal" type="button">Đồng ý</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = "tinh_tien_ga_v3";
+  function $(id) { return document.getElementById(id); }
+
+  function newGroup(price) {
+    return { weights: [], cagesManual: false, cages: 0, kgPerCage: 5, tareManual: false, tare: 0, noFactor: 0.98, birdsPerCage: "", price: price };
+  }
+  function newState() { return { activeTab: "trong", trong: newGroup(62000), mai: newGroup(69000) }; }
+  function merge(base, extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) base[k] = extra[k]; } return base; }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return newState();
+      var p = JSON.parse(raw);
+      return { activeTab: p.activeTab || "trong", trong: merge(newGroup(62000), p.trong || {}), mai: merge(newGroup(69000), p.mai || {}) };
+    } catch (e) { return newState(); }
+  }
+  var state = load();
+  var editingIndex = null, confirmCb = null, toastTimer = null;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function toast(msg) {
+    $("toastText").textContent = msg;
+    $("toast").className = "toast show";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $("toast").className = "toast"; }, 2000);
+  }
+  function openConfirm(title, msg, cb) {
+    $("confirmTitle").textContent = title;
+    $("confirmMessage").textContent = msg;
+    confirmCb = cb;
+    $("confirmModal").className = "modal-backdrop open";
+  }
+  function closeConfirm() { $("confirmModal").className = "modal-backdrop"; confirmCb = null; }
+
+  function cagesOf(w) { return w > 61 ? 3 : (w > 30 ? 2 : 1); }
+
+  // Định dạng số kiểu Việt Nam, không phụ thuộc toLocaleString của máy cũ
+  function fmt(n, d) {
+    if (d === undefined) d = 2;
+    if (!isFinite(n)) return "0";
+    var f = Math.pow(10, d);
+    n = Math.round(n * f) / f;
+    var neg = n < 0; if (neg) n = -n;
+    var parts = String(n).split(".");
+    var ip = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return (neg ? "-" : "") + ip + (parts[1] ? "," + parts[1] : "");
+  }
+  function money(n) { return isFinite(n) ? fmt(Math.round(n), 0) + " đ" : "0 đ"; }
+
+  function calc(g) {
+    var gross = 0, autoCages = 0, i;
+    for (i = 0; i < g.weights.length; i++) { var w = Number(g.weights[i] || 0); gross += w; autoCages += cagesOf(w); }
+    var cages = g.cagesManual ? Number(g.cages || 0) : autoCages;
+    var kgPerCage = Number(g.kgPerCage || 0);
+    var autoTare = cages * kgPerCage;
+    var tare = g.tareManual ? Number(g.tare || 0) : autoTare;
+    var noFactor = Number(g.noFactor || 0);
+    var net = Math.max(0, gross - tare) * noFactor;
+    var bpc = Number(g.birdsPerCage || 0);
+    var birds = cages * bpc;
+    var avg = birds > 0 ? net / birds : null;
+    var price = Number(g.price || 0);
+    return { gross: gross, autoCages: autoCages, cages: cages, kgPerCage: kgPerCage, autoTare: autoTare, tare: tare, noFactor: noFactor, net: net, bpc: bpc, avg: avg, price: price, money: net * price };
+  }
+
+  function setVal(id, v) { var el = $(id); if (document.activeElement !== el) el.value = v; }
+
+  function render() {
+    var tab = state.activeTab, i;
+    var btns = document.querySelectorAll(".tab-btn");
+    for (i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-tab") === tab;
+      btns[i].className = "tab-btn t-" + btns[i].getAttribute("data-tab") + (on ? " active" : "");
+    }
+    var isSum = tab === "summary";
+    $("panel-type").className = isSum ? "hidden" : "";
+    $("panel-summary").className = isSum ? "" : "hidden";
+
+    if (!isSum) {
+      var g = state[tab], s = calc(g);
+      var label = tab === "trong" ? "Gà Trống" : "Gà Mái";
+      var ed = editingIndex !== null;
+      $("inputTitle").textContent = ed ? "Sửa mã #" + (editingIndex + 1) + " (" + label + ")" : "Nhập cân " + label;
+      $("nextCodeBadge").textContent = ed ? "Đang sửa #" + (editingIndex + 1) : "Mã #" + (g.weights.length + 1);
+      $("btnAddWeight").textContent = ed ? "Lưu" : "Thêm";
+      $("btnToggleAutoCages").textContent = g.cagesManual ? "Đang nhập tay" : "Tự động";
+      $("btnToggleAutoCages").className = "sync-btn" + (g.cagesManual ? " manual" : "");
+      $("btnToggleAutoTare").textContent = g.tareManual ? "Đang nhập tay" : "Tự động";
+      $("btnToggleAutoTare").className = "sync-btn" + (g.tareManual ? " manual" : "");
+
+      setVal("inputCages", s.cages);
+      setVal("inputKgPerCage", g.kgPerCage);
+      setVal("inputTare", Number(s.tare.toFixed(2)));
+      setVal("inputNoFactor", g.noFactor);
+      setVal("inputBirdsPerCage", g.birdsPerCage);
+      setVal("inputPrice", g.price);
+
+      $("statGross").textContent = fmt(s.gross) + " kg";
+      $("statTare").textContent = fmt(s.tare) + " kg";
+      $("statNet").textContent = fmt(s.net) + " kg";
+      $("statAvg").textContent = s.avg ? fmt(s.avg, 2) + " kg" : "-";
+      $("statMoney").textContent = money(s.money);
+
+      $("entryCount").textContent = g.weights.length;
+      if (!g.weights.length) {
+        $("entryList").innerHTML = '<div class="empty-state">Chưa có mã cân nào cho ' + label + ".</div>";
+      } else {
+        var html = "";
+        for (i = g.weights.length - 1; i >= 0; i--) {
+          html += '<div class="entry-item"><div class="entry-left"><div class="entry-index">' + (i + 1) +
+            '</div><div><div class="entry-weight">' + fmt(g.weights[i]) + ' kg</div><div class="entry-cages">' + cagesOf(Number(g.weights[i])) +
+            ' lồng</div></div></div><div><button class="btn-sm btn-edit" data-edit="' + i + '" type="button">Sửa</button>' +
+            '<button class="btn-sm btn-del" data-del="' + i + '" type="button">Xóa</button></div></div>';
+        }
+        $("entryList").innerHTML = html;
+      }
+    } else {
+      var t = calc(state.trong), m = calc(state.mai);
+      $("sumTotalMoney").textContent = money(t.money + m.money);
+      var rows = [
+        ["Số lồng", t.cages, m.cages],
+        ["Tổng cân (kg)", fmt(t.gross), fmt(m.gross)],
+        ["Kg/lồng", fmt(t.kgPerCage), fmt(m.kgPerCage)],
+        ["Trừ bì (kg)", fmt(t.tare), fmt(m.tare)],
+        ["Hệ số trừ no", t.noFactor, m.noFactor],
+        ["Cân thực (kg)", fmt(t.net), fmt(m.net)],
+        ["Số con/lồng", t.bpc || "-", m.bpc || "-"],
+        ["Bình quân (kg/con)", t.avg ? fmt(t.avg) : "-", m.avg ? fmt(m.avg) : "-"],
+        ["Đơn giá", money(t.price), money(m.price)],
+        ["Thành tiền", money(t.money), money(m.money)]
+      ];
+      var h = "";
+      for (i = 0; i < rows.length; i++) h += "<tr><td>" + rows[i][0] + "</td><td>" + rows[i][1] + "</td><td>" + rows[i][2] + "</td></tr>";
+      $("summaryTableBody").innerHTML = h;
+    }
+  }
+
+  function addOrUpdate() {
+    var tab = state.activeTab;
+    if (tab === "summary") return;
+    var input = $("weightInput");
+    var val = parseFloat(String(input.value).replace(",", "."));
+    if (isNaN(val) || val <= 0) { toast("Vui lòng nhập số kg hợp lệ"); input.focus(); return; }
+    var g = state[tab];
+    if (editingIndex !== null) {
+      g.weights[editingIndex] = val;
+      toast("Đã sửa mã #" + (editingIndex + 1) + " (" + cagesOf(val) + " lồng)");
+      editingIndex = null;
+    } else {
+      g.weights.push(val);
+      toast("Đã thêm " + fmt(val) + " kg (" + cagesOf(val) + " lồng)");
+    }
+    input.value = "";
+    save(); render(); input.focus();
+  }
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener("click", function () {
+      state.activeTab = this.getAttribute("data-tab"); editingIndex = null; save(); render();
+    });
+  }
+  $("btnAddWeight").addEventListener("click", addOrUpdate);
+  $("weightInput").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.keyCode === 13) addOrUpdate(); });
+
+  $("entryList").addEventListener("click", function (e) {
+    var el = e.target, ed = null, de = null;
+    while (el && el !== this) {
+      if (el.getAttribute && el.getAttribute("data-edit") !== null) { ed = el; break; }
+      if (el.getAttribute && el.getAttribute("data-del") !== null) { de = el; break; }
+      el = el.parentNode;
+    }
+    var g = state[state.activeTab];
+    if (ed) {
+      var idx = Number(ed.getAttribute("data-edit"));
+      editingIndex = idx;
+      $("weightInput").value = g.weights[idx];
+      render(); $("weightInput").focus();
+    } else if (de) {
+      var di = Number(de.getAttribute("data-del"));
+      openConfirm("Xóa mã cân", "Xóa mã #" + (di + 1) + " (" + fmt(g.weights[di]) + " kg)?", function () {
+        g.weights.splice(di, 1);
+        if (editingIndex === di) editingIndex = null;
+        save(); render(); toast("Đã xóa mã cân");
+      });
+    }
+  });
+
+  $("btnToggleAutoCages").addEventListener("click", function () {
+    var g = state[state.activeTab];
+    g.cagesManual = !g.cagesManual;
+    g.cages = g.cagesManual ? calc(g).autoCages : 0;
+    save(); render();
+  });
+  $("btnToggleAutoTare").addEventListener("click", function () {
+    var g = state[state.activeTab];
+    g.tareManual = !g.tareManual;
+    g.tare = g.tareManual ? calc(g).autoTare : 0;
+    save(); render();
+  });
+
+  function bind(id, fn) {
+    $(id).addEventListener("input", function (e) { fn(state[state.activeTab], e.target.value); save(); render(); });
+  }
+  bind("inputCages", function (g, v) { g.cagesManual = true; g.cages = parseFloat(v) || 0; });
+  bind("inputKgPerCage", function (g, v) { g.kgPerCage = parseFloat(v) || 0; });
+  bind("inputTare", function (g, v) { g.tareManual = true; g.tare = parseFloat(v) || 0; });
+  bind("inputNoFactor", function (g, v) { g.noFactor = parseFloat(v) || 0; });
+  bind("inputBirdsPerCage", function (g, v) { g.birdsPerCage = v === "" ? "" : (parseFloat(v) || 0); });
+  bind("inputPrice", function (g, v) { g.price = parseFloat(v) || 0; });
+
+  $("btnClearType").addEventListener("click", function () {
+    var label = state.activeTab === "trong" ? "Gà Trống" : "Gà Mái";
+    openConfirm("Xóa danh sách", "Xóa toàn bộ mã cân của " + label + "?", function () {
+      state[state.activeTab].weights = []; editingIndex = null; save(); render(); toast("Đã xóa danh sách " + label);
+    });
+  });
+  $("btnResetAll").addEventListener("click", function () {
+    openConfirm("Làm mới tất cả", "Xóa toàn bộ dữ liệu Gà Trống và Gà Mái để cân lô mới?", function () {
+      state = newState(); editingIndex = null; save(); render(); toast("Đã làm mới toàn bộ");
+    });
+  });
+
+  $("btnCopyInvoice").addEventListener("click", function () {
+    var t = calc(state.trong), m = calc(state.mai);
+    var d = new Date();
+    var now = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " " + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+    var lines = [
+      "HÓA ĐƠN TÍNH TIỀN GÀ (" + now + ")",
+      "------------------------",
+      "GÀ TRỐNG: " + t.cages + " lồng | Cân: " + fmt(t.gross) + " kg | Bì: " + fmt(t.tare) + " kg",
+      "Thực tính (x" + t.noFactor + "): " + fmt(t.net) + " kg x " + money(t.price) + " = " + money(t.money)
+    ];
+    if (t.avg) lines.push("Bình quân: " + fmt(t.avg) + " kg/con");
+    lines.push("------------------------");
+    lines.push("GÀ MÁI: " + m.cages + " lồng | Cân: " + fmt(m.gross) + " kg | Bì: " + fmt(m.tare) + " kg");
+    lines.push("Thực tính (x" + m.noFactor + "): " + fmt(m.net) + " kg x " + money(m.price) + " = " + money(m.money));
+    if (m.avg) lines.push("Bình quân: " + fmt(m.avg) + " kg/con");
+    lines.push("------------------------");
+    lines.push("TỔNG CỘNG: " + money(t.money + m.money));
+    var text = lines.join("\n");
+
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0"; ta.style.opacity = "0"; ta.style.fontSize = "16px";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    if (ok) { toast("Đã sao chép hóa đơn"); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("Đã sao chép hóa đơn"); }, function () { toast("Không sao chép được, hãy thử lại"); });
+    } else { toast("Không sao chép được, hãy thử lại"); }
+  });
+
+  $("btnCancelModal").addEventListener("click", closeConfirm);
+  $("btnOkModal").addEventListener("click", function () { var cb = confirmCb; closeConfirm(); if (cb) cb(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
